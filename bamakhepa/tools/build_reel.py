@@ -11,7 +11,7 @@ import argparse, json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC = os.path.join(ROOT, "INPUT.mp4")
-WORDS = os.path.join(ROOT, "INPUT.words.json")
+WORDS = os.path.join(ROOT, "INPUT.words.en.json")
 HOOKS = os.path.join(ROOT, "hooks.json")
 BUILD = os.path.join(ROOT, "build")
 FONT = "Noto Sans Bengali"
@@ -37,13 +37,14 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: HookBN,{font},50,&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,5,2,8,48,48,250,1
-Style: HookEN,{font},33,&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,4,2,8,48,48,395,1
-Style: Cap,{font},58,&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,5,2,2,60,60,300,1
+Style: HookBN,{font},44,&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,5,2,8,24,24,118,1
+Style: HookEN,Noto Sans,30,&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,4,2,8,24,24,232,1
+Style: Cap,Noto Sans,58,&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,5,2,2,60,60,300,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
+FIXES = {"shadug": "Sadhak", "shadok": "Sadhak", "khyapa": "Khepa"}
 SAFFRON = "&H003399FF&"   # #FF9933 in ASS BGR
 
 
@@ -66,12 +67,18 @@ def esc_path(p):  # for use inside an ffmpeg filter argument
 
 def all_words():
     d = json.load(open(WORDS, encoding="utf-8"))
-    return [w for s in d["segments"] for w in s["words"] if w["word"]]
+    ws = [dict(w) for s in d["segments"] for w in s["words"] if w["word"]]
+    for w in ws:  # Whisper's spellings of the film's title
+        core = w["word"].strip(".,?!").lower()
+        tail = w["word"][len(w["word"].rstrip(".,?!")):]
+        if core in FIXES:
+            w["word"] = FIXES[core] + tail
+    return ws
 
 
 def hook_ass(dur):
     a = ASS_HEAD.format(font=FONT)
-    fade = "{\\fad(180,220)}"
+    fade = "{\\fad(180,220)\\q2}"
     a += f"Dialogue: 1,{ts(0)},{ts(dur)},HookBN,,0,0,0,,{fade}{HOOK_BN}\n"
     a += f"Dialogue: 1,{ts(0)},{ts(dur)},HookEN,,0,0,0,,{fade}{HOOK_EN}\n"
     return a
@@ -133,18 +140,19 @@ def main():
     ass = os.path.join(BUILD, "hook_text.ass")
     open(ass, "w", encoding="utf-8").write(hook_ass(dur))
 
-    fc = (f"[0:v]{NORMALIZE},fps=30,split=2[v_a][v_b];"
-          f"[v_a]trim={h0:.3f}:{h1:.3f},setpts=PTS-STARTPTS[hv];"
-          f"[v_b]setpts=PTS-STARTPTS[mv];"
-          f"[0:a]aresample=48000,asplit=2[a_a][a_b];"
-          f"[a_a]atrim={h0:.3f}:{h1:.3f},asetpts=PTS-STARTPTS,afade=t=out:st={dur - 0.04:.3f}:d=0.04[ha];"
-          f"[a_b]asetpts=PTS-STARTPTS,afade=t=in:d=0.04[ma];"
+    # Input 0 = hook (accurate seek), input 1 = full video. Two inputs instead of split/trim, so
+    # ffmpeg never has to buffer minutes of frames while it waits for the hook.
+    fc = (f"[0:v]{NORMALIZE},fps=30,setpts=PTS-STARTPTS[hv];"
+          f"[1:v]{NORMALIZE},fps=30,setpts=PTS-STARTPTS[mv];"
+          f"[0:a]aresample=48000,asetpts=PTS-STARTPTS,afade=t=out:st={dur - 0.04:.3f}:d=0.04[ha];"
+          f"[1:a]aresample=48000,asetpts=PTS-STARTPTS,afade=t=in:d=0.04[ma];"
           f"[hv][ha][mv][ma]concat=n=2:v=1:a=1[cv][ca];"
-          f"[cv]{GRADE},subtitles='{esc_path(ass)}',format=yuv420p[vout];"
+          f"[cv]{GRADE},ass='{esc_path(ass)}':shaping=complex,format=yuv420p[vout];"
           f"[ca]{AUDIO},aresample=48000[aout]")
     enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
            "-profile:v", "high", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart"]
-    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "warning", "-stats", "-i", SRC,
+    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "warning", "-stats",
+         "-ss", f"{h0:.3f}", "-t", f"{dur:.3f}", "-i", SRC, "-i", SRC,
          "-filter_complex", fc, "-map", "[vout]", "-map", "[aout]", *enc, a.out])
     json.dump({"hook_start": h0, "hook_end": h1, "hook_dur": dur},
               open(os.path.join(BUILD, "reel_meta.json"), "w"), indent=1)
@@ -158,7 +166,7 @@ def main():
         open(cass, "w", encoding="utf-8").write(ASS_HEAD.format(font=FONT) + "".join(ev))
         cap_out = os.path.splitext(a.out)[0] + "_captioned.mp4"
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "warning", "-stats", "-i", a.out,
-             "-vf", f"subtitles='{esc_path(cass)}',format=yuv420p", "-c:a", "copy", *enc[:8],
+             "-vf", f"ass='{esc_path(cass)}':shaping=complex,format=yuv420p", "-c:a", "copy", *enc[:8],
              "-movflags", "+faststart", cap_out])
 
 
