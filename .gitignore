@@ -4,3 +4,5 @@
 */assets/*.wav
 */assets/*.mp3
 __pycache__/
+bamakhepa/*.mp4
+bamakhepa/build/
