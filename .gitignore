@@ -6,3 +6,4 @@
 __pycache__/
 bamakhepa/*.mp4
 bamakhepa/build/
+bamakhepa/*.json
