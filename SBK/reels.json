@@ -156,6 +156,14 @@
     [
       "shiddha purush",
       "Siddha Purush"
+    ],
+    [
+      "relieving",
+      "reliving"
+    ],
+    [
+      "shadubama kappa",
+      "Sadhak Bamakhyapa"
     ]
   ],
   "reels": [
@@ -383,6 +391,26 @@
       "segs": [
         [
           "131792",
+          7.25,
+          15.43
+        ],
+        [
+          "131792",
+          16.29,
+          20.53
+        ],
+        [
+          "131792",
+          20.95,
+          25.27
+        ],
+        [
+          "131792",
+          27.91,
+          28.23
+        ],
+        [
+          "131792",
           32.69,
           37.77
         ],
@@ -457,6 +485,16 @@
       "hook": "I've analysed Satyajit Ray.\nThis film left me\n*speechless.*",
       "cta": "Follow for the full review",
       "segs": [
+        [
+          "131796",
+          0.46,
+          9.54
+        ],
+        [
+          "131796",
+          9.82,
+          13.68
+        ],
         [
           "131796",
           18.54,
@@ -832,6 +870,90 @@
           "131816",
           204.24,
           208.02
+        ]
+      ]
+    },
+    {
+      "id": "R23",
+      "slug": "find-the-jewels-yourself",
+      "hook": "Some things can't fit in a reel.\n*Find the jewels yourself.*",
+      "cta": "Go watch it.\nThen come back and tell me",
+      "segs": [
+        [
+          "131793",
+          0.18,
+          22.34
+        ],
+        [
+          "131793",
+          24.96,
+          39.22
+        ],
+        [
+          "131793",
+          40.28,
+          47.3
+        ],
+        [
+          "131793",
+          51.58,
+          53.86
+        ]
+      ]
+    },
+    {
+      "id": "R24",
+      "slug": "even-the-colour-tone",
+      "hook": "Even the *colour tone*\ntells the story.",
+      "cta": "Watched it yet?\nTell me in the comments",
+      "segs": [
+        [
+          "131839",
+          180.84,
+          197.2
+        ],
+        [
+          "131839",
+          198.86,
+          203.6
+        ],
+        [
+          "131839",
+          204.02,
+          208.64
+        ]
+      ]
+    },
+    {
+      "id": "R25",
+      "slug": "its-going-to-be-deep",
+      "hook": "This isn't a quick review.\n*It's going to be deep.*",
+      "cta": "Follow for the series",
+      "segs": [
+        [
+          "131785",
+          0.46,
+          4.96
+        ],
+        [
+          "131785",
+          5.64,
+          25.26
+        ],
+        [
+          "131785",
+          27.56,
+          33.06
+        ],
+        [
+          "131785",
+          36.58,
+          44.56
+        ],
+        [
+          "131785",
+          47.18,
+          59.0
         ]
       ]
     }
