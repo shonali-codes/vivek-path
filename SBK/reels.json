@@ -144,6 +144,18 @@
     [
       "the sense what",
       "the scenes, what"
+    ],
+    [
+      "shadav bama kapoor",
+      "Sadhak Bamakhyapa"
+    ],
+    [
+      "matara",
+      "Maa Tara"
+    ],
+    [
+      "shiddha purush",
+      "Siddha Purush"
     ]
   ],
   "reels": [
@@ -696,6 +708,130 @@
           "131840",
           187.39,
           193.34
+        ]
+      ]
+    },
+    {
+      "id": "R20",
+      "slug": "he-challenged-maa-tara",
+      "hook": "He challenged *Maa Tara*\nlike a stubborn child.",
+      "cta": "How was the lesson taught?\nGo watch it",
+      "segs": [
+        [
+          "131816",
+          0.75,
+          22.07
+        ],
+        [
+          "131816",
+          24.75,
+          36.11
+        ],
+        [
+          "131816",
+          36.91,
+          50.21
+        ],
+        [
+          "131816",
+          52.05,
+          54.31
+        ],
+        [
+          "131816",
+          55.01,
+          64.73
+        ],
+        [
+          "131816",
+          65.95,
+          74.75
+        ]
+      ]
+    },
+    {
+      "id": "R21",
+      "slug": "not-a-pain-relief-pill",
+      "hook": "Enlightenment is *not*\na pain-relief pill.",
+      "cta": "Save this",
+      "segs": [
+        [
+          "131816",
+          76.49,
+          99.47
+        ],
+        [
+          "131816",
+          99.53,
+          112.21
+        ],
+        [
+          "131816",
+          113.63,
+          118.27
+        ],
+        [
+          "131816",
+          125.19,
+          130.37
+        ],
+        [
+          "131816",
+          132.79,
+          133.89
+        ],
+        [
+          "131816",
+          134.69,
+          137.05
+        ]
+      ]
+    },
+    {
+      "id": "R22",
+      "slug": "saints-feel-too",
+      "hook": "Saints aren't wish machines.\n*They feel too.*",
+      "cta": "Send this to someone\nwho needs to hear it",
+      "segs": [
+        [
+          "131816",
+          141.29,
+          156.47
+        ],
+        [
+          "131816",
+          158.05,
+          160.67
+        ],
+        [
+          "131816",
+          161.93,
+          169.57
+        ],
+        [
+          "131816",
+          172.15,
+          173.13
+        ],
+        [
+          "131816",
+          173.35,
+          178.37
+        ],
+        [
+          "131816",
+          181.56,
+          182.8
+        ],
+        [
+          "131816",
+          186.38,
+          203.18
+        ],
+        [
+          "131816",
+          204.24,
+          208.02
         ]
       ]
     }

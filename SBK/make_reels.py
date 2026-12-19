@@ -27,7 +27,7 @@ CTA_T = 3.0
 GOLD = "&H3AC8FF&"    # ASS is BGR: #FFC83A
 FONT = "Inter Display"
 PROPER = {"God", "Bengal", "Bengali", "Bengalis", "Maa", "Ma", "Kali", "Tara", "Sadhak", "Satyajit", "Avengers",
-          "Ramayana", "Bhagawan", "Bamacharan", "Sabyasachi", "Tarapith", "Prasad", "Ramprasadi", "Oh"}
+          "Ramayana", "Bhagawan", "Bamacharan", "Sabyasachi", "Tarapith", "Prasad", "Ramprasadi", "Oh", "Siddha", "Purush"}
 
 CFG = json.load(open(os.path.join(HERE, "reels.json")))
 P = lambda *a: os.path.join(HERE, *a)
