@@ -4,3 +4,4 @@
 */assets/*.wav
 */assets/*.mp3
 __pycache__/
+*/src/

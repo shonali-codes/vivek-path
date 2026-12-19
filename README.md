@@ -26,3 +26,17 @@ Output: 1080×1920, 30 fps, H.264 (≤6 Mbps), AAC 256k, mastered to −14 LUFS.
 Music bed: normalised, ducked under the VO (~10 dB below speech, blooms in pauses), 1.5 s fade-in,
 2.5 s fade-out over the end card; a bed shorter than the reel is extended with an 8 s crossfade.
 Music log IDs: EY-bed-bhairav-01, EY-bed-yaman-02.
+
+---
+
+## SBK/ · Sadhak Bamakhyapa film-review reels (talking head)
+
+Builds reels from raw selfie clips, not from stills. See `SBK/POSTING.md` for the posting order, captions and hashtags.
+```
+SBK/src/<clip>.mp4          raw clips (not committed)
+SBK/transcripts/<clip>.json faster-whisper "small" transcripts with word timestamps
+SBK/reels.json              per reel: source ranges, hook, CTA; global caption spelling fixes
+python3 SBK/make_reels.py [R03 ...]   -> SBK/out/SBK-Rxx_<slug>.mp4
+```
+Pauses over 0.32 s are jump-cut out (found from the audio level), with a punch-in on alternate cuts. Captions are word by word (Inter Display Black, active word in gold), followed by a hook card, a series tag, a CTA card and a progress bar.
+Audio: high-pass, light denoise, compression, two-pass loudnorm to −14 LUFS.
