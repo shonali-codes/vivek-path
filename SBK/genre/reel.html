@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Genre map reel card</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+body{font-family:"Hind Siliguri",sans-serif;color:#fff;
+background:linear-gradient(90deg,#6e1410 0%,#7a1a12 34%,#3b1b3c 58%,#16245e 82%,#101a48 100%)}
+.wrap{position:absolute;inset:0}
+.bn{position:absolute;top:230px;left:0;right:0;text-align:center;font-family:"Tiro Bangla",serif;font-size:46px;color:#ffc94a}
+h1{position:absolute;top:300px;left:60px;right:60px;margin:0;text-align:center;font-family:"Tiro Bangla",serif;font-weight:400;font-size:86px;line-height:1.05}
+.sub{position:absolute;top:500px;left:80px;right:80px;text-align:center;font-size:36px;line-height:1.35;color:#f6e3d0}
+.sub b{color:#ffc94a}
+svg{position:absolute;left:50px;top:610px}
+.chips{position:absolute;left:60px;right:60px;display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.chips span{background:rgba(0,0,0,.28);border:2px solid rgba(255,201,74,.7);border-radius:999px;padding:10px 26px;font-size:34px;font-weight:600}
+.foot{position:absolute;left:70px;right:70px;text-align:center;font-size:38px;line-height:1.3;color:#f6e3d0}
+.foot span{font-family:"Tiro Bangla",serif;color:#ffc94a}
+/* standalone: chips under the map; reel: keep 1290-1490 free for captions */
+.solo .chips{top:1330px}.solo .foot{top:1480px}
+.reel .chips{top:1530px}.reel .foot{top:1640px}
+</style>
+</head>
+<body>
+<div class="wrap" id="w">
+ <div class="bn">সাধক বামাক্ষ্যাপা</div>
+ <h1>A devotional biopic</h1>
+ <div class="sub">The life of a real saint, told through <b>bhakti</b></div>
+ <svg id="map" width="980" height="660"></svg>
+ <div class="chips"><span>Biopic</span><span>Bhakti</span><span>Mystic drama</span><span>Mother–son story</span></div>
+ <div class="foot">It lives in the <span>সন্ধ্যা</span>, where<br>the human merges into the divine</div>
+</div>
+<script>
+{
+const mode=new URLSearchParams(location.search).get('mode')||'solo';
+document.getElementById('w').className='wrap '+mode;
+const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
+const el=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;svg.appendChild(e);return e};
+const W=980,H=660,L=60,R=W-10,T=10,B=H-70,X=v=>L+v*(R-L),Y=v=>B-v*(B-T);
+const d=el('defs',{});
+d.innerHTML=`<linearGradient id="sky" x1="0" x2="1">
+ <stop offset="0" stop-color="#b8321c"/><stop offset=".40" stop-color="#c2541f"/>
+ <stop offset=".52" stop-color="#d9892e"/><stop offset=".60" stop-color="#7c3a63"/>
+ <stop offset=".76" stop-color="#26357f"/><stop offset="1" stop-color="#121c52"/></linearGradient>
+ <linearGradient id="glow" x1="0" x2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity="0"/>
+ <stop offset=".5" stop-color="#ffd27a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient>`;
+el('rect',{x:L,y:T,width:R-L,height:B-T,rx:18,fill:'url(#sky)'});
+el('rect',{x:X(.42),y:T,width:X(.74)-X(.42),height:B-T,fill:'url(#glow)'});
+el('line',{x1:X(.42),y1:T+50,x2:X(.42),y2:B,stroke:'#ffd27a','stroke-opacity':.45,'stroke-dasharray':'6 8'});
+el('line',{x1:X(.74),y1:T+50,x2:X(.74),y2:B,stroke:'#ffd27a','stroke-opacity':.45,'stroke-dasharray':'6 8'});
+el('text',{x:(X(.42)+X(.74))/2,y:T+42,fill:'#fff3d0','text-anchor':'middle','font-size':32,'font-family':'Tiro Bangla, serif'},'সন্ধ্যা · twilight');
+el('text',{x:X(.03),y:T+42,fill:'#ffe2c2','font-size':26,'font-weight':600},'day · human');
+el('text',{x:X(.97),y:T+42,fill:'#cdd6ff','font-size':26,'font-weight':600,'text-anchor':'end'},'night · divine');
+el('text',{x:L,y:H-22,fill:'#f6e3d0','font-size':27},'← grounded in the human');
+el('text',{x:R,y:H-22,fill:'#f6e3d0','font-size':27,'text-anchor':'end'},'steeped in the miraculous →');
+el('text',{x:24,y:(T+B)/2,fill:'#f6e3d0','font-size':26,'text-anchor':'middle',transform:`rotate(-90 24 ${(T+B)/2})`},'outer spectacle → inner experience');
+const pts=[{x:.13,y:.80,t:"Ray's realism"},{x:.18,y:.36,t:"Ray's Devi (1960)"},{x:.14,y:.16,t:"Standard biopics"},
+ {x:.86,y:.34,t:"Miracle devotionals"},{x:.90,y:.10,t:"VFX mythological epics"}];
+for(const p of pts){const cx=X(p.x),cy=Y(p.y),r=p.x>.6;
+ el('circle',{cx,cy,r:11,fill:'#fff','fill-opacity':.9});
+ el('text',{x:cx+(r?-22:22),y:cy+10,fill:'#fff','font-size':30,'font-weight':600,'text-anchor':r?'end':'start',style:'paint-order:stroke',stroke:'rgba(0,0,0,.35)','stroke-width':5},p.t);}
+const sx=X(.58),sy=Y(.72);
+el('circle',{cx:sx,cy:sy,r:44,fill:'#ffc94a','fill-opacity':.25});
+el('circle',{cx:sx,cy:sy,r:20,fill:'#ffc94a',stroke:'#fff','stroke-width':4});
+el('text',{x:sx,y:sy+76,fill:'#ffd76a','font-size':38,'font-weight':700,'text-anchor':'middle',style:'paint-order:stroke',stroke:'rgba(0,0,0,.4)','stroke-width':6},'Sadhak Bamakhyapa');
+el('text',{x:sx,y:sy+114,fill:'#fff','font-size':27,'text-anchor':'middle',style:'paint-order:stroke',stroke:'rgba(0,0,0,.35)','stroke-width':5},'miracles, felt from inside');
+}
+</script>
+</body>
+</html>

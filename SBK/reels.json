@@ -571,7 +571,26 @@
           0.1,
           32.2
         ]
-      ]
+      ],
+      "cutaways": [
+        {
+          "img": "assets/card_ray.jpg",
+          "from": "ardent fan",
+          "to": "position"
+        },
+        {
+          "img": "assets/card_poster.jpg",
+          "from": "first film ever",
+          "to": "films do"
+        },
+        {
+          "img": "assets/card_genre.jpg",
+          "from": "genre itself",
+          "to": "end"
+        }
+      ],
+      "hold": 4.0,
+      "cta_y": 1390
     },
     {
       "id": "R13",

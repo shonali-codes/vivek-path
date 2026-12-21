@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sadhak Bamakhyapa genre map</title>
-<meta name="claude:search" content="An illustrated explainer of the genre of the Bengali film Sadhak Bamakhyapa: a devotional biopic of a saint. A map places it against realist cinema, Satyajit Ray's Devi, miracle devotionals and mythological epics, then shows the six ways the genre usually fails and how the film avoids each. Sindoor red and marigold palette with a twilight band.">
+<meta name="claude:search" content="An illustrated explainer of the genre of the Bengali film Sadhak Bamakhyapa: a devotional biopic of a saint. A map places it against realist cinema, Satyajit Ray's Devi, miracle devotionals and mythological epics, then shows the six ways the genre usually fails and how the film avoids each. Sindoor red and marigold palette; the map blends red day into Maa Tara blue night through a twilight band.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -59,7 +59,7 @@ p{margin:0 0 12px;max-width:68ch}
    <div class="chips"><span>Biopic</span><span>Bhakti / devotional</span><span>Mystic drama</span><span>Mother–son story</span></div>
   </div>
   <div>
-   <svg id="map" role="img" aria-label="Genre map: Sadhak Bamakhyapa sits in the twilight band between the human and the miraculous, high on inner experience"></svg>
+   <svg id="map" role="img" aria-label="Genre map: Sadhak Bamakhyapa sits in the twilight band where the red of the human day merges into the blue of the divine night, high on inner experience"></svg>
    <p class="note">An interpretive map drawn from your review, not measured data.</p>
   </div>
  </div>
@@ -129,10 +129,12 @@ const el=(n,a,txt)=>{const e=document.createElementNS(NS,n);for(const k in a)e.s
 function draw(){
  const W=svg.clientWidth,H=svg.clientHeight;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
  const L=26,R=W-8,T=10,B=H-34,X=v=>L+v*(R-L),Y=v=>B-v*(B-T),sm=W<520;
- const d=el('defs',{});d.innerHTML='<linearGradient id="dusk" x1="0" x2="1"><stop offset="0" stop-color="#f2a900" stop-opacity="0"/><stop offset=".5" stop-color="#f2a900" stop-opacity=".28"/><stop offset="1" stop-color="#e0473f" stop-opacity="0"/></linearGradient>';
- el('rect',{x:L,y:T,width:R-L,height:B-T,fill:'#4a0c10',rx:10});
+ const d=el('defs',{});d.innerHTML='<linearGradient id="dusk" x1="0" x2="1"><stop offset="0" stop-color="#f2a900" stop-opacity="0"/><stop offset=".5" stop-color="#f2a900" stop-opacity=".28"/><stop offset="1" stop-color="#e0473f" stop-opacity="0"/></linearGradient><linearGradient id="sky" x1="0" x2="1"><stop offset="0" stop-color="#9e2a17"/><stop offset=".40" stop-color="#b8461c"/><stop offset=".53" stop-color="#cf7f2a"/><stop offset=".62" stop-color="#6e365f"/><stop offset=".76" stop-color="#26357f"/><stop offset="1" stop-color="#121c52"/></linearGradient>';
+ el('rect',{x:L,y:T,width:R-L,height:B-T,fill:'url(#sky)',rx:10});
  el('rect',{x:X(.42),y:T,width:X(.74)-X(.42),height:B-T,fill:'url(#dusk)'});
  el('text',{x:(X(.42)+X(.74))/2,y:T+22,fill:'#ffd77a','text-anchor':'middle','font-size':sm?12:14,'font-family':'Tiro Bangla, serif'},'সন্ধ্যা · the twilight');
+ el('text',{x:L+10,y:T+22,fill:'#ffe2c2','font-size':sm?11:13,'font-weight':600},'day · human');
+ el('text',{x:R-10,y:T+22,fill:'#cdd6ff','font-size':sm?11:13,'font-weight':600,'text-anchor':'end'},'night · divine');
  el('line',{x1:L,y1:B,x2:R,y2:B,stroke:'#c99b86'});el('line',{x1:L,y1:T,x2:L,y2:B,stroke:'#c99b86'});
  el('text',{x:L,y:H-12,fill:'#e8cdb9','font-size':sm?11.5:13},'← grounded in the human');
  el('text',{x:R,y:H-12,fill:'#e8cdb9','font-size':sm?11.5:13,'text-anchor':'end'},'steeped in the miraculous →');

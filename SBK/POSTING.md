@@ -12,7 +12,7 @@ Shared hashtags (paste under each caption):
 | 1 | R25 its-going-to-be-deep | ~40s | This isn't a quick review. It's going to be deep. | Watched it twice. I can't script this, it's like reliving the film. Series starts now. 🙏 |
 | 2 | R02 it-sucks-you-in | ~30s | This film won't hook you. It sucks you in. | The *ghor* of this film stays for 7 days minimum. I've watched it twice. 🎬 |
 | 3 | R01 cried-at-the-same-scenes | ~52s | I've never rewatched a film in a theatre. Until this one. | Second watch. Same scenes. Same tears. And even more insight. Have you felt this? |
-| 4 | R12 as-good-as-satyajit-ray | | A die-hard Satyajit Ray fan says this film is that close. | I'm possessive about Ray. And still I'm saying this. Sorry, not sorry. 🙏 |
+| 4 | R12 as-good-as-satyajit-ray | | A die-hard Satyajit Ray fan says this film is that close. | I'm possessive about Ray. And still I'm saying this. Sorry, not sorry. 🙏 Genre map at the end: a devotional biopic, living in the sandhya. |
 | 5 | R05 not-a-miracle-film | | This film won't make you pray for wealth & health. | Miracles are part of his life, but this film never sells them to you. |
 | 6 | R13 miracles-never-feel-fake | | 3 hours of miracles. Not once does it feel fake. | Not once does it feel *ajgubi*. How do you even make a film like that? |
 | 7 | R08 hero-enters-at-1-5-hours | | The hero enters 1.5 hours into the film. You won't even notice. | Child Bamacharan to Sadhak Bamakhyapa: the smoothest transition I've seen. |
@@ -38,7 +38,9 @@ Shared hashtags (paste under each caption):
 ## Please check before posting
 - **Spellings in captions** that I corrected (incl. *Shri Mataji*, *Shri Ramakrishna* in R23) from the auto-transcript: *ajgubi* (R13), *sandhya* (R15), *suchana*, *prasad* (R07), *Ramprasadi* (R09), *ghor* (R02).
 - **R18** compares the film with Avengers and Ramayana. You do say "in terms of filmmaking", but it's the spiciest one, so post it if you're comfortable.
-- **R08** now opens with your praise of the lead actor. I wrote his name as *Sabyasachi* (the transcript had "Shobushachi"), so please confirm it.
+- **R08**: *Sabyasachi* is confirmed by the poster credits (Sabyasachi Chowdhury).
+- **R12** uses your Ray photo and the film poster as cut-ins. These are third-party images, which is normal for a review, but credit the film in the caption.
+- **Standalone genre map JPG**: `SBK/assets/genre_map.jpg` (1080×1920), for a story or a carousel slide.
 - No music bed has been added, because speech carries these reels. If you want one, add it inside Instagram at about 5–10% volume.
 
 ## Rebuilding

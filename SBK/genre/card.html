@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reel photo card</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&family=Hind+Siliguri:wght@500;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#111}
+.bg{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(38px) brightness(.45) saturate(1.1)}
+.pic{position:absolute;left:50%;transform:translateX(-50%);box-shadow:0 30px 80px rgba(0,0,0,.6);border-radius:10px}
+.cap{position:absolute;left:0;right:0;text-align:center;color:#fff}
+.cap b{display:block;font-family:"Tiro Bangla",serif;font-weight:400;font-size:66px;line-height:1.1}
+.cap span{display:block;font-family:"Hind Siliguri",sans-serif;font-size:34px;color:#ffd27a;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<img class="pic" id="pic" alt="">
+<div class="cap" id="cap"><b id="t"></b><span id="s"></span></div>
+<script>
+{
+const q=new URLSearchParams(location.search);
+const src=q.get('img'),w=+q.get('w'),top=+q.get('top');
+document.getElementById('bg').style.backgroundImage=`url("${src}")`;
+const p=document.getElementById('pic');p.src=src;p.style.width=w+'px';p.style.top=top+'px';
+document.getElementById('t').textContent=q.get('t')||'';
+document.getElementById('s').textContent=q.get('s')||'';
+document.getElementById('cap').style.top=(+q.get('ct'))+'px';
+}
+</script>
+</body>
+</html>
