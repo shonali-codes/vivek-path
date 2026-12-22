@@ -1,0 +1,14 @@
+# Tests need a real PostgreSQL. By default Testcontainers starts one (needs Docker);
+# set TEST_DB_URL / TEST_DB_USERNAME / TEST_DB_PASSWORD to use an existing, disposable one.
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:tc:postgresql:16-alpine:///street}
+    username: ${TEST_DB_USERNAME:test}
+    password: ${TEST_DB_PASSWORD:test}
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: test-client
+            client-secret: test-secret
