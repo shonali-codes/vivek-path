@@ -25,10 +25,7 @@
                 <span class="status" th:classappend="${work.status.name.toLowerCase()}" th:text="${work.status.label}">Draft</span>
             </li>
         </ul>
-        <nav class="pages" aria-label="Pages" th:if="${pages > 1}">
-            <a th:each="n : ${#numbers.sequence(1, pages)}" th:href="@{/studio(page=${n})}" th:text="${n}"
-               th:attr="aria-current=${n == page ? 'page' : null}">1</a>
-        </nav>
+        <nav th:replace="~{layout :: pages('/studio')}"></nav>
     </th:block>
     <p><a th:href="@{/home}">Back to the two entrances</a></p>
 </main>

@@ -26,6 +26,7 @@ import com.renaissancestreet.studio.Work.Status;
 import com.renaissancestreet.support.Database;
 import com.renaissancestreet.support.SignedIn;
 import com.renaissancestreet.video.VideoStorage;
+import com.renaissancestreet.web.Pages;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
@@ -142,7 +143,7 @@ class StudioTest {
 
         assertThat(jdbc.sql("SELECT cdn_video_id FROM works").query(String.class).single()).isEqualTo("cdn-123");
         assertThat(onlyWork()).usingRecursiveComparison().ignoringFields("id").isEqualTo(
-                new Work(0, gallery(asha).id(), "River", 12, "About a river.", Status.DRAFT));
+                new Work(0, gallery(asha).id(), "River", 12, "About a river.", Status.DRAFT, null));
     }
 
     @ParameterizedTest
@@ -237,10 +238,10 @@ class StudioTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"pending", "approved", "feedback"})
-    void aWorkPastDraftCannotBeChanged(String status) throws Exception {
+    @ValueSource(strings = {"pending", "approved"})
+    void aWorkInReviewOrApprovedCannotBeChanged(String status) throws Exception {
         long id = draft(asha);
-        jdbc.sql("UPDATE works SET status = ?").param(status).update();
+        jdbc.sql("UPDATE works SET status = ?, policy_version = 'draft-1', approved_at = now()").param(status).update();
 
         saveWork(asha, id, "", "Swapped");
         saveWork(asha, id, "/submit", "Swapped");
@@ -249,6 +250,35 @@ class StudioTest {
         assertThat(onlyWork().status().name()).isEqualToIgnoringCase(status);
         perform(asha, get("/studio/works/" + id))
                 .andExpect(status().isOk()).andExpect(content().string(not(containsString("<textarea"))));
+    }
+
+    @Test
+    void feedbackIsShownAndTheWorkCanBeChangedAndResubmitted() throws Exception {
+        long id = draft(asha);
+        jdbc.sql("UPDATE works SET status = 'feedback', reviewer_note = 'Say <more>'").update();
+
+        perform(asha, get("/studio/works/" + id))
+                .andExpect(content().string(containsString("Say &lt;more&gt;")))
+                .andExpect(content().string(containsString("<textarea")));
+
+        saveWork(asha, id, "", "Better");
+        assertThat(onlyWork().status()).isEqualTo(Status.FEEDBACK);
+
+        saveWork(asha, id, "/submit", "Best");
+        assertThat(onlyWork().status()).isEqualTo(Status.PENDING);
+        assertThat(onlyWork().title()).isEqualTo("Best");
+    }
+
+    @Test
+    void changingTheYouTubeHandleMeansItMustBeCheckedAgain() throws Exception {
+        saveGallery(asha, asha, "username", "asha", "youtubeHandle", "AshaPaints");
+        jdbc.sql("UPDATE artists SET youtube_handle_checked_at = now() WHERE youtube_handle IS NOT NULL").update();
+
+        saveGallery(asha, asha, "username", "asha", "youtubeHandle", "@AshaPaints", "bio", "New bio");
+        assertThat(count(jdbc, "artists WHERE youtube_handle_checked_at IS NOT NULL")).isEqualTo(1);
+
+        saveGallery(asha, asha, "username", "asha", "youtubeHandle", "SomeoneFamous");
+        assertThat(count(jdbc, "artists WHERE youtube_handle_checked_at IS NOT NULL")).isZero();
     }
 
     @Test
@@ -271,7 +301,7 @@ class StudioTest {
         setUp(ravi);
         works.addDraft(gallery(ravi).id(), new WorkForm("Ravi’s work", 5, "About"), "ravi-video");
         setUp(asha);
-        drafts(asha, StudioController.WORKS_PER_PAGE + 1);
+        drafts(asha, Pages.SIZE + 1);
 
         String first = perform(asha, get("/studio")).andReturn().getResponse().getContentAsString();
         String second = perform(asha, get("/studio?page=2")).andReturn().getResponse().getContentAsString();

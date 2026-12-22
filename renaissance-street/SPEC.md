@@ -90,8 +90,8 @@ Framed like a book/street fair — galleries are "stalls". Two ways in:
   This month / Monthly across the year / Lifetime.
 
 ## 13. Data model (starter)
-- users(id, google_sub, email, display_name, created_at)
-- artists(id, user_id, gallery_name, username UNIQUE, youtube_handle NULLABLE, bio, upi_id, created_at)
+- users(id, google_sub, email, display_name, is_admin, created_at)
+- artists(id, user_id, gallery_name, username UNIQUE, youtube_handle NULLABLE, youtube_handle_checked_at, bio, upi_id, created_at)
 - works(id, artist_id, title, length_minutes, cdn_video_id, context_note,
         status[draft|pending|approved|feedback], reviewer_note, policy_version, approved_at, created_at)
 - reviews(id, work_id, reviewer_id, action, note, created_at)

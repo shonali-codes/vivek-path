@@ -1,6 +1,7 @@
 package com.renaissancestreet.studio;
 
-record Work(long id, long artistId, String title, int lengthMinutes, String contextNote, Status status) {
+record Work(long id, long artistId, String title, int lengthMinutes, String contextNote,
+            Status status, String reviewerNote) {
 
     enum Status {
         DRAFT("Draft"), PENDING("In review"), APPROVED("Approved"), FEEDBACK("Feedback");
@@ -16,8 +17,9 @@ record Work(long id, long artistId, String title, int lengthMinutes, String cont
         }
     }
 
-    public boolean isDraft() {
-        return status == Status.DRAFT;
+    /** In review it must hold still; approved, it is permanent. */
+    public boolean isEditable() {
+        return status == Status.DRAFT || status == Status.FEEDBACK;
     }
 
     WorkForm toForm() {

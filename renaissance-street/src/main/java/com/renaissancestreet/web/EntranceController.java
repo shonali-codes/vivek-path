@@ -33,6 +33,7 @@ class EntranceController {
     String home(@AuthenticationPrincipal StreetUser user, Model model) {
         model.addAttribute("name", user.account().displayName());
         model.addAttribute("artist", accounts.isArtist(user.account().id()));
+        model.addAttribute("admin", accounts.isAdmin(user.account().id()));
         return "home";
     }
 

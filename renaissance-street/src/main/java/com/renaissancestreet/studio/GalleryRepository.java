@@ -22,11 +22,17 @@ class GalleryRepository {
                 .single();
     }
 
-    /** @throws org.springframework.dao.DuplicateKeyException if the username is taken */
+    /**
+     * A changed YouTube handle has to be checked by a reviewer again.
+     *
+     * @throws org.springframework.dao.DuplicateKeyException if the username is taken
+     */
     void save(long id, GalleryForm form) {
         jdbc.sql("""
                         UPDATE artists
                         SET gallery_name = :galleryName, username = :username,
+                            youtube_handle_checked_at = CASE
+                                WHEN youtube_handle = :youtubeHandle THEN youtube_handle_checked_at END,
                             youtube_handle = :youtubeHandle, bio = :bio, upi_id = :upiId
                         WHERE id = :id
                         """)

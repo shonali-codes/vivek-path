@@ -3,6 +3,7 @@ package com.renaissancestreet.studio;
 import com.renaissancestreet.account.StreetUser;
 import com.renaissancestreet.video.VideoStorage;
 import com.renaissancestreet.video.VideoType;
+import com.renaissancestreet.web.Pages;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import java.io.InputStream;
@@ -33,7 +34,6 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/studio")
 class StudioController {
 
-    static final int WORKS_PER_PAGE = 24;
     static final int UPLOADS_PER_DAY = 10;
 
     private static final Logger log = LoggerFactory.getLogger(StudioController.class);
@@ -55,13 +55,9 @@ class StudioController {
     String studio(@AuthenticationPrincipal StreetUser user,
                   @RequestParam(defaultValue = "1") int page, Model model) {
         Gallery gallery = galleries.ofUser(user.account().id());
-        int pages = Math.max(1, Math.ceilDiv(works.count(gallery.id()), WORKS_PER_PAGE));
-        if (page < 1 || page > pages) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
+        Pages pages = Pages.of(page, works.count(gallery.id()));
         model.addAttribute("gallery", gallery);
-        model.addAttribute("works", works.page(gallery.id(), page, WORKS_PER_PAGE));
-        model.addAttribute("page", page);
+        model.addAttribute("works", works.list(gallery.id(), pages.size(), pages.offset()));
         model.addAttribute("pages", pages);
         return "studio/index";
     }
@@ -129,27 +125,27 @@ class StudioController {
     }
 
     @PostMapping("/works/{id}")
-    String saveDraft(@AuthenticationPrincipal StreetUser user, @PathVariable long id,
-                     @Valid @ModelAttribute("form") WorkForm form, BindingResult errors, Model model) {
-        return updateDraft(user, id, form, errors, model, false);
+    String saveWork(@AuthenticationPrincipal StreetUser user, @PathVariable long id,
+                    @Valid @ModelAttribute("form") WorkForm form, BindingResult errors, Model model) {
+        return update(user, id, form, errors, model, false);
     }
 
     /** Saves what is on the form too, so what gets reviewed is what the artist sees. */
     @PostMapping("/works/{id}/submit")
     String submit(@AuthenticationPrincipal StreetUser user, @PathVariable long id,
                   @Valid @ModelAttribute("form") WorkForm form, BindingResult errors, Model model) {
-        return updateDraft(user, id, form, errors, model, true);
+        return update(user, id, form, errors, model, true);
     }
 
-    private String updateDraft(StreetUser user, long id, WorkForm form, BindingResult errors,
-                               Model model, boolean submit) {
+    private String update(StreetUser user, long id, WorkForm form, BindingResult errors,
+                          Model model, boolean submit) {
         Work work = ownWork(user, id);
-        if (work.isDraft() && errors.hasErrors()) {
+        if (work.isEditable() && errors.hasErrors()) {
             model.addAttribute("work", work);
             return "studio/work";
         }
-        if (work.isDraft()) {
-            works.updateDraft(id, form, submit);
+        if (work.isEditable()) {
+            works.update(id, form, submit);
         }
         return "redirect:/studio/works/" + id;
     }

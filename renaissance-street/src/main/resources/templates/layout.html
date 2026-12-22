@@ -14,5 +14,9 @@
         <button class="quiet" type="submit">Sign out</button>
     </form>
 </header>
+<nav th:fragment="pages(path)" class="pages" aria-label="Pages" th:if="${pages.count > 1}">
+    <a th:each="n : ${#numbers.sequence(1, pages.count)}" th:href="@{${path}(page=${n})}" th:text="${n}"
+       th:attr="aria-current=${n == pages.number ? 'page' : null}">1</a>
+</nav>
 </body>
 </html>

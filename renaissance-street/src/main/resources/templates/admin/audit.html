@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Audit log · Renaissance Street')}"></head>
+<body>
+<header th:replace="~{layout :: bar}"></header>
+<main class="room wide">
+    <nav class="tabs" aria-label="Admin"><a th:href="@{/admin/reviews}">Review</a><a aria-current="page">Audit log</a></nav>
+    <h1>Audit log</h1>
+    <p th:if="${entries.empty}">Nothing has been recorded yet.</p>
+    <div class="log-scroll" th:unless="${entries.empty}">
+        <table class="log">
+            <thead><tr><th>When (IST)</th><th>Who</th><th>Action</th><th>What</th></tr></thead>
+            <tbody>
+            <tr th:each="entry : ${entries}">
+                <td th:text="${entry.at}"></td><td th:text="${entry.actor}"></td>
+                <td th:text="${entry.action}"></td><td th:text="${entry.target}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <nav th:replace="~{layout :: pages('/admin/audit')}"></nav>
+</main>
+</body>
+</html>

@@ -38,6 +38,13 @@ public class AccountRepository {
                 .single();
     }
 
+    public boolean isAdmin(long userId) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM users WHERE id = :id AND is_admin)")
+                .param("id", userId)
+                .query(Boolean.class)
+                .single();
+    }
+
     /** Safe to repeat: an account that is already an artist stays as it is. */
     public void becomeArtist(long userId) {
         jdbc.sql("INSERT INTO artists (user_id) VALUES (:id) ON CONFLICT (user_id) DO NOTHING")

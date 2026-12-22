@@ -3,6 +3,7 @@ package com.renaissancestreet.security;
 import com.renaissancestreet.account.AccountRepository;
 import com.renaissancestreet.account.StreetUser;
 import com.renaissancestreet.account.StreetUserService;
+import java.util.function.LongPredicate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,15 +27,20 @@ class SecurityConfig {
     private static final String CONTENT_SECURITY_POLICY = String.join("; ",
             "default-src 'self'", "object-src 'none'", "base-uri 'none'",
             "form-action 'self'", "frame-ancestors 'none'");
+    /** Only reviewers' pages may embed Bunny's player; the public never sees it. */
+    private static final String REVIEW_CONTENT_SECURITY_POLICY =
+            CONTENT_SECURITY_POLICY + "; frame-src https://iframe.mediadelivery.net";
 
     @Bean
     SecurityFilterChain web(HttpSecurity http, StreetUserService users, AccountRepository accounts,
                             @Value("${spring.servlet.multipart.max-request-size}") DataSize maxUpload)
             throws Exception {
+        var reviews = PathPatternRequestMatcher.withDefaults().matcher("/admin/reviews/**");
         return http
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/", "/error", "/actuator/health", "/css/**", "/img/**", "/js/**").permitAll()
-                        .requestMatchers("/studio/**").access(isArtist(accounts))
+                        .requestMatchers("/studio/**").access(accountThat(accounts::isArtist))
+                        .requestMatchers("/admin/**").access(accountThat(accounts::isAdmin))
                         .anyRequest().authenticated())
                 .oauth2Login(login -> login
                         .loginPage("/")
@@ -48,17 +54,18 @@ class SecurityConfig {
                 // Sign-in always lands on the two entrances, so there is no request to remember.
                 .requestCache(cache -> cache.requestCache(new NullRequestCache()))
                 .headers(headers -> headers
-                        .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+                        .addHeaderWriter((request, response) -> response.setHeader("Content-Security-Policy",
+                                reviews.matches(request) ? REVIEW_CONTENT_SECURITY_POLICY : CONTENT_SECURITY_POLICY))
                         .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.SAME_ORIGIN)))
                 .build();
     }
 
-    /** Looked up on every request, so becoming an artist works without signing in again. */
-    private static AuthorizationManager<RequestAuthorizationContext> isArtist(AccountRepository accounts) {
+    /** Looked up on every request, so gaining or losing a role takes effect at once. */
+    private static AuthorizationManager<RequestAuthorizationContext> accountThat(LongPredicate hasRole) {
         return (authentication, context) -> new AuthorizationDecision(
                 authentication.get() != null
                         && authentication.get().getPrincipal() instanceof StreetUser user
-                        && accounts.isArtist(user.account().id()));
+                        && hasRole.test(user.account().id()));
     }
 
     /** Someone who is not an artist goes back to the entrances, where they can become one. */
