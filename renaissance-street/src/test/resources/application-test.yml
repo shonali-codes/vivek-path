@@ -12,3 +12,7 @@ spring:
           google:
             client-id: test-client
             client-secret: test-secret
+
+street:
+  video:
+    storage: stub

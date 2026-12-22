@@ -15,6 +15,12 @@ spring:
             client-id: ${GOOGLE_CLIENT_ID}
             client-secret: ${GOOGLE_CLIENT_SECRET}
             scope: openid,email,profile
+  servlet:
+    multipart:
+      # One limit for the whole request, checked by UploadGate before the body is read.
+      max-request-size: ${VIDEO_MAX_SIZE:2GB}
+      max-file-size: ${VIDEO_MAX_SIZE:2GB}
+      resolve-lazily: true     # or the error page would try to read a refused upload
 
 server:
   servlet:
@@ -24,3 +30,12 @@ server:
         http-only: true
         same-site: lax         # "strict" would drop the session on the way back from Google
         secure: ${SESSION_COOKIE_SECURE:true}
+
+street:
+  video:
+    # "bunny", or "stub" to throw uploads away in local development. Never falls back by itself.
+    storage: ${VIDEO_STORAGE:bunny}
+    bunny:
+      base-url: https://video.bunnycdn.com
+      library-id: ${BUNNY_STREAM_LIBRARY_ID}
+      api-key: ${BUNNY_STREAM_API_KEY}
