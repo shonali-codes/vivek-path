@@ -91,9 +91,9 @@ Framed like a book/street fair — galleries are "stalls". Two ways in:
 
 ## 13. Data model (starter)
 - users(id, google_sub, email, display_name, created_at)
-- artists(id, user_id, username UNIQUE, youtube_handle NULLABLE, bio, upi_id, created_at)
+- artists(id, user_id, gallery_name, username UNIQUE, youtube_handle NULLABLE, bio, upi_id, created_at)
 - works(id, artist_id, title, length_minutes, cdn_video_id, context_note,
-        status[pending|approved|feedback], reviewer_note, policy_version, approved_at, created_at)
+        status[draft|pending|approved|feedback], reviewer_note, policy_version, approved_at, created_at)
 - reviews(id, work_id, reviewer_id, action, note, created_at)
 - sponsors(id, name, contact, status, created_at)
 - ads(id, sponsor_id, image_url, dest_url, category, status[pending|approved|rejected], reason)
