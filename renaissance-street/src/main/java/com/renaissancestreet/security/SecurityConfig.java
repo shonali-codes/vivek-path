@@ -1,0 +1,70 @@
+package com.renaissancestreet.security;
+
+import com.renaissancestreet.account.AccountRepository;
+import com.renaissancestreet.account.StreetUser;
+import com.renaissancestreet.account.StreetUserService;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
+import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.security.web.savedrequest.NullRequestCache;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+
+@Configuration
+class SecurityConfig {
+
+    private static final String CONTENT_SECURITY_POLICY = String.join("; ",
+            "default-src 'self'", "object-src 'none'", "base-uri 'none'",
+            "form-action 'self'", "frame-ancestors 'none'");
+
+    @Bean
+    SecurityFilterChain web(HttpSecurity http, StreetUserService users, AccountRepository accounts) throws Exception {
+        return http
+                .authorizeHttpRequests(requests -> requests
+                        .requestMatchers("/", "/error", "/actuator/health", "/css/**", "/img/**").permitAll()
+                        .requestMatchers("/studio/**").access(isArtist(accounts))
+                        .anyRequest().authenticated())
+                .oauth2Login(login -> login
+                        .loginPage("/")
+                        .defaultSuccessUrl("/home", true)
+                        .failureUrl("/?signin=failed")
+                        .authorizedClientRepository(new NoStoredTokens())
+                        .userInfoEndpoint(info -> info.oidcUserService(users)))
+                .logout(logout -> logout.logoutSuccessUrl("/"))
+                .exceptionHandling(errors -> errors.accessDeniedHandler(studioIsForArtists()))
+                // Sign-in always lands on the two entrances, so there is no request to remember.
+                .requestCache(cache -> cache.requestCache(new NullRequestCache()))
+                .headers(headers -> headers
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+                        .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.SAME_ORIGIN)))
+                .build();
+    }
+
+    /** Looked up on every request, so becoming an artist works without signing in again. */
+    private static AuthorizationManager<RequestAuthorizationContext> isArtist(AccountRepository accounts) {
+        return (authentication, context) -> new AuthorizationDecision(
+                authentication.get() != null
+                        && authentication.get().getPrincipal() instanceof StreetUser user
+                        && accounts.isArtist(user.account().id()));
+    }
+
+    /** Someone who is not an artist goes back to the entrances, where they can become one. */
+    private static AccessDeniedHandler studioIsForArtists() {
+        var studio = PathPatternRequestMatcher.withDefaults().matcher("/studio/**");
+        var forbidden = new AccessDeniedHandlerImpl();
+        return (request, response, denied) -> {
+            if (studio.matches(request) && !(denied instanceof CsrfException)) {
+                response.sendRedirect(request.getContextPath() + "/home");
+            } else {
+                forbidden.handle(request, response, denied);
+            }
+        };
+    }
+}

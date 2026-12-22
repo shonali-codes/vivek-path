@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('The Street · Renaissance Street')}"></head>
+<body>
+<header th:replace="~{layout :: bar}"></header>
+<main class="room">
+    <h1>The Street</h1>
+    <p>Coming next. No stalls are open yet.</p>
+    <p><a th:href="@{/home}">Back to the two entrances</a></p>
+</main>
+</body>
+</html>

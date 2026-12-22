@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Renaissance Street')}"></head>
+<body>
+<main class="welcome">
+    <img class="awning" th:src="@{/img/awning.svg}" alt="" width="480" height="72">
+    <h1>Renaissance Street</h1>
+    <p>A quiet street of artists’ galleries. Walk it at your own pace, and leave when you’re done.</p>
+    <p th:if="${signInFailed}" class="notice" role="alert">Sign-in didn’t finish. Please try again.</p>
+    <a class="google" th:href="@{/oauth2/authorization/google}">
+        <img th:src="@{/img/google-g.svg}" alt="" width="20" height="20">
+        Sign in with Google
+    </a>
+    <p class="small">We keep your name, email and Google account ID. Nothing else.</p>
+</main>
+</body>
+</html>
