@@ -2,8 +2,9 @@
 
 A calm, finite home for artists. [SPEC.md](SPEC.md) says what it is; [CLAUDE.md](CLAUDE.md) holds the guardrails.
 
-**Built so far (steps 1 and 2):** Google sign-in, accounts and the two entrances; in the Artist Studio,
-a gallery, video uploads saved as drafts, and submitting for review. The Street is a placeholder page.
+**Built so far (steps 1 to 3):** Google sign-in, accounts and the two entrances; in the Artist Studio,
+a gallery, video uploads saved as drafts, and submitting for review; for admins, a review queue
+and an audit log. The Street is a placeholder page.
 
 Java 21 · Spring Boot 4 · Maven (wrapper included) · PostgreSQL 16 · Flyway · Thymeleaf
 
@@ -46,16 +47,32 @@ export TEST_DB_URL=jdbc:postgresql://localhost:5432/street TEST_DB_USERNAME=stre
 1. In the [Bunny dashboard](https://dash.bunny.net), open **Stream** and create a video library.
 2. On the library's **API** page, copy the **Video Library ID** and the **API key**. Use this library's
    own key, not the account-wide one.
-3. Set them, and leave `VIDEO_STORAGE` unset:
+3. In the library's **Security** settings, turn on **embed view token authentication** and block direct
+   file access, then copy the **token authentication key**. Without this, anyone who learns a video's id
+   could watch it before it has been reviewed. The app signs a two-hour player link for each reviewer.
+
+4. Set all three, and leave `VIDEO_STORAGE` unset:
 
    ```sh
-   export BUNNY_STREAM_LIBRARY_ID=123456 BUNNY_STREAM_API_KEY=...
+   export BUNNY_STREAM_LIBRARY_ID=123456 BUNNY_STREAM_API_KEY=... BUNNY_STREAM_TOKEN_KEY=...
    ```
 
-4. In the library's **Security** settings, restrict direct and embedded playback. Otherwise anyone who
-   learns a video's id could watch it before it has been reviewed.
+The keys are only ever used by the server. Without these variables the app refuses to start.
 
-The key is only ever used by the server. Without these variables the app refuses to start.
+## Admins
+
+Admins are appointed in the database, never through the app. The person signs in once first, then:
+
+```sql
+SELECT id, email, display_name FROM users;
+UPDATE users SET is_admin = true WHERE id = ...;
+```
+
+They then get a "Review submitted works" link on the home page. Each decision is saved together with
+its entry in `admin_audit`, which the database refuses to change or delete from.
+
+Approvals record the content policy in force. That is a placeholder, `draft-1`, until the real policy is
+signed off; add the real one with a migration that inserts into `policy_versions`.
 
 ## Test it
 
@@ -72,7 +89,7 @@ Tests run against a real PostgreSQL. With Docker running, Testcontainers starts 
 |---|---|
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Required |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Required |
-| `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_API_KEY` | Required |
+| `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_API_KEY`, `BUNNY_STREAM_TOKEN_KEY` | Required |
 | `VIDEO_MAX_SIZE` | Largest upload, default `2GB`. Bunny advises resumable uploads, which we don't have yet, above that. The server needs this much free temporary disk per simultaneous upload, and any proxy in front must allow it too |
 | `SERVER_FORWARD_HEADERS_STRATEGY` | Set to `framework` behind an HTTPS proxy that sets `X-Forwarded-*` itself; otherwise Google gets an `http://` redirect URI |
 
