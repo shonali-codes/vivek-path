@@ -2,8 +2,8 @@
 
 A calm, finite home for artists. [SPEC.md](SPEC.md) says what it is; [CLAUDE.md](CLAUDE.md) holds the guardrails.
 
-**Built so far (step 1):** Google sign-in, accounts, and the two entrances. The Street and the
-Artist Studio are placeholder pages.
+**Built so far (steps 1 and 2):** Google sign-in, accounts and the two entrances; in the Artist Studio,
+a gallery, video uploads saved as drafts, and submitting for review. The Street is a placeholder page.
 
 Java 21 · Spring Boot 4 · Maven (wrapper included) · PostgreSQL 16 · Flyway · Thymeleaf
 
@@ -26,6 +26,7 @@ Java 21 · Spring Boot 4 · Maven (wrapper included) · PostgreSQL 16 · Flyway 
    export DB_URL=jdbc:postgresql://localhost:5432/street DB_USERNAME=street DB_PASSWORD=street
    export GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=...
    export SESSION_COOKIE_SECURE=false   # local http only; leave unset in production
+   export VIDEO_STORAGE=stub            # throws uploads away; leave unset to use Bunny
    ./mvnw spring-boot:run
    ```
 
@@ -39,6 +40,22 @@ Open <http://localhost:8080>. Health check: <http://localhost:8080/actuator/heal
 export TEST_DB_URL=jdbc:postgresql://localhost:5432/street TEST_DB_USERNAME=street TEST_DB_PASSWORD=street
 ./mvnw spring-boot:test-run
 ```
+
+## Bunny.net Stream
+
+1. In the [Bunny dashboard](https://dash.bunny.net), open **Stream** and create a video library.
+2. On the library's **API** page, copy the **Video Library ID** and the **API key**. Use this library's
+   own key, not the account-wide one.
+3. Set them, and leave `VIDEO_STORAGE` unset:
+
+   ```sh
+   export BUNNY_STREAM_LIBRARY_ID=123456 BUNNY_STREAM_API_KEY=...
+   ```
+
+4. In the library's **Security** settings, restrict direct and embedded playback. Otherwise anyone who
+   learns a video's id could watch it before it has been reviewed.
+
+The key is only ever used by the server. Without these variables the app refuses to start.
 
 ## Test it
 
@@ -55,6 +72,8 @@ Tests run against a real PostgreSQL. With Docker running, Testcontainers starts 
 |---|---|
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Required |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Required |
+| `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_API_KEY` | Required |
+| `VIDEO_MAX_SIZE` | Largest upload, default `2GB`. Bunny advises resumable uploads, which we don't have yet, above that. The server needs this much free temporary disk per simultaneous upload, and any proxy in front must allow it too |
 | `SERVER_FORWARD_HEADERS_STRATEGY` | Set to `framework` behind an HTTPS proxy that sets `X-Forwarded-*` itself; otherwise Google gets an `http://` redirect URI |
 
 Sessions live in memory, so a restart signs everyone out.
@@ -63,5 +82,5 @@ Sessions live in memory, so a restart signs everyone out.
 
 - **Daily hours:** audience pages live under `/street/**` and artist pages under `/studio/**`, so the
   schedule can close the first without touching the second.
-- **Video:** works will belong to an `artists` row and hold only the CDN's video id.
+- **Video:** everything goes through `VideoStorage`; a work holds only the CDN's video id.
 - **Schema:** always a new file in `src/main/resources/db/migration`; never edit one that has run.
