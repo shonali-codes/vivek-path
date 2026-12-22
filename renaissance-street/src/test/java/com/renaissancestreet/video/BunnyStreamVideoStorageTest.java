@@ -9,8 +9,12 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -76,9 +80,27 @@ class BunnyStreamVideoStorageTest {
         assertThat(requests).hasSize(1);
     }
 
-    private String store() throws IOException {
+    @Test
+    void privatePlayerIsSignedShortLivedAndDoesNotStartByItself() throws Exception {
+        String url = storage().privatePlayer(ID).orElseThrow().toString();
+
+        var parts = Pattern.compile("https://iframe\\.mediadelivery\\.net/embed/42/" + ID
+                + "\\?token=([0-9a-f]{64})&expires=(\\d+)&(.*)").matcher(url);
+        assertThat(parts.matches()).isTrue();
+        byte[] expected = MessageDigest.getInstance("SHA-256")
+                .digest(("token-key" + ID + parts.group(2)).getBytes(StandardCharsets.UTF_8));
+        assertThat(parts.group(1)).isEqualTo(HexFormat.of().formatHex(expected));
+        assertThat(Long.parseLong(parts.group(2)) - Instant.now().getEpochSecond()).isBetween(7000L, 7200L);
+        assertThat(parts.group(3).split("&")).contains("autoplay=false", "preload=false");
+        assertThat(url).doesNotContain("token-key", "secret-key");
+    }
+
+    private BunnyStreamVideoStorage storage() {
         String url = "http://localhost:" + bunny.getAddress().getPort();
-        return new BunnyStreamVideoStorage(JsonMapper.shared(), url, "42", "secret-key")
-                .store("River", new ByteArrayInputStream(VIDEO), VIDEO.length);
+        return new BunnyStreamVideoStorage(JsonMapper.shared(), url, "42", "secret-key", "token-key");
+    }
+
+    private String store() throws IOException {
+        return storage().store("River", new ByteArrayInputStream(VIDEO), VIDEO.length);
     }
 }

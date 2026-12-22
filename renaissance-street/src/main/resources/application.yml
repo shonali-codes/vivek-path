@@ -39,3 +39,4 @@ street:
       base-url: https://video.bunnycdn.com
       library-id: ${BUNNY_STREAM_LIBRARY_ID}
       api-key: ${BUNNY_STREAM_API_KEY}
+      token-key: ${BUNNY_STREAM_TOKEN_KEY}   # signs private player links for reviewers

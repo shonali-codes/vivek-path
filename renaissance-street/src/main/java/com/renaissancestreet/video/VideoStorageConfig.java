@@ -16,10 +16,12 @@ class VideoStorageConfig {
     VideoStorage bunny(JsonMapper json,
                        @Value("${street.video.bunny.base-url}") String baseUrl,
                        @Value("${street.video.bunny.library-id}") String libraryId,
-                       @Value("${street.video.bunny.api-key}") String apiKey) {
+                       @Value("${street.video.bunny.api-key}") String apiKey,
+                       @Value("${street.video.bunny.token-key}") String tokenKey) {
         Assert.isTrue(libraryId.matches("\\d+"), "BUNNY_STREAM_LIBRARY_ID must be the library's number");
         Assert.hasText(apiKey, "BUNNY_STREAM_API_KEY must be set");
-        return new BunnyStreamVideoStorage(json, baseUrl, libraryId, apiKey);
+        Assert.hasText(tokenKey, "BUNNY_STREAM_TOKEN_KEY must be set");
+        return new BunnyStreamVideoStorage(json, baseUrl, libraryId, apiKey, tokenKey);
     }
 
     @Bean

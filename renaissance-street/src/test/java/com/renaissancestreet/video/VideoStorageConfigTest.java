@@ -2,6 +2,7 @@ package com.renaissancestreet.video;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.context.PropertyPlaceholderAutoConfiguration;
@@ -20,12 +21,14 @@ class VideoStorageConfigTest {
 
     @Test
     void bunnyIsTheDefaultAndNeedsItsCredentials() {
-        app.withPropertyValues("BUNNY_STREAM_LIBRARY_ID=42", "BUNNY_STREAM_API_KEY=key").run(context ->
+        String[] all = {"BUNNY_STREAM_LIBRARY_ID=42", "BUNNY_STREAM_API_KEY=key", "BUNNY_STREAM_TOKEN_KEY=token"};
+        app.withPropertyValues(all).run(context ->
                 assertThat(context).hasSingleBean(BunnyStreamVideoStorage.class));
-        app.withPropertyValues("BUNNY_STREAM_LIBRARY_ID=42").run(context -> assertThat(context)
-                .getFailure().rootCause().hasMessageContaining("BUNNY_STREAM_API_KEY"));
-        app.withPropertyValues("BUNNY_STREAM_API_KEY=key").run(context -> assertThat(context)
-                .getFailure().rootCause().hasMessageContaining("BUNNY_STREAM_LIBRARY_ID"));
+        for (String missing : all) {
+            app.withPropertyValues(Stream.of(all).filter(one -> !one.equals(missing)).toArray(String[]::new))
+                    .run(context -> assertThat(context).getFailure().rootCause()
+                            .hasMessageContaining(missing.substring(0, missing.indexOf('='))));
+        }
     }
 
     @Test

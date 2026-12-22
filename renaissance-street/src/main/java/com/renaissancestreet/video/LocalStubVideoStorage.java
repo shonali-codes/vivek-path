@@ -1,6 +1,8 @@
 package com.renaissancestreet.video;
 
 import java.io.InputStream;
+import java.net.URI;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.LoggerFactory;
 
@@ -14,5 +16,10 @@ class LocalStubVideoStorage implements VideoStorage {
     @Override
     public String store(String title, InputStream video, long size) {
         return "stub-" + UUID.randomUUID();
+    }
+
+    @Override
+    public Optional<URI> privatePlayer(String videoId) {
+        return Optional.empty();
     }
 }
