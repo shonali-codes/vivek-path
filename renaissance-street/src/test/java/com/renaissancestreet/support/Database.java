@@ -8,7 +8,7 @@ public final class Database {
     }
 
     public static void clear(JdbcClient jdbc) {
-        jdbc.sql("TRUNCATE users, artists").update();
+        jdbc.sql("TRUNCATE users, artists, works").update();
     }
 
     public static long count(JdbcClient jdbc, String table) {

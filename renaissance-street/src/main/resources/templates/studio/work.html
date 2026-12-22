@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Your work · Renaissance Street')}"></head>
+<body>
+<header th:replace="~{layout :: bar}"></header>
+<main class="room">
+    <div>
+        <h1 th:text="${work.title}">Title</h1>
+        <p><span class="status" th:classappend="${work.status.name.toLowerCase()}" th:text="${work.status.label}">Draft</span></p>
+    </div>
+    <form th:if="${work.draft}" class="fields" method="post" th:action="@{/studio/works/{id}(id=${work.id})}" th:object="${form}">
+        <p>The video is uploaded. When you’re ready, submit the work for review. You can’t change it while it’s being reviewed.</p>
+        <th:block th:replace="~{studio/work-fields :: fields}"></th:block>
+        <div class="actions">
+            <button class="open" type="submit" th:formaction="@{/studio/works/{id}/submit(id=${work.id})}">Submit for review</button>
+            <button class="quiet" type="submit">Save draft</button>
+        </div>
+    </form>
+    <th:block th:unless="${work.draft}">
+        <p th:if="${work.status.name == 'PENDING'}">A person will watch this and read your notes. It isn’t public.</p>
+        <p class="small"><span th:text="${work.lengthMinutes}">12</span> min</p>
+        <h2>Context and intended impact</h2>
+        <p class="written" th:text="${work.contextNote}">Notes</p>
+    </th:block>
+    <p><a th:href="@{/studio}">Back to the Studio</a></p>
+</main>
+</body>
+</html>

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-/** Sign-in, the two entrances, and what is just inside each one. */
+/** Sign-in and the two entrances. */
 @Controller
 class EntranceController {
 
@@ -39,11 +39,6 @@ class EntranceController {
     @GetMapping("/street")
     String street() {
         return "street";
-    }
-
-    @GetMapping("/studio")
-    String studio() {
-        return "studio";
     }
 
     @PostMapping("/become-an-artist")

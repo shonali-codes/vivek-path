@@ -3,6 +3,7 @@ package com.renaissancestreet.security;
 import com.renaissancestreet.account.AccountRepository;
 import com.renaissancestreet.account.StreetUser;
 import com.renaissancestreet.account.StreetUserService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authorization.AuthorizationDecision;
@@ -13,9 +14,11 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.security.web.savedrequest.NullRequestCache;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.util.unit.DataSize;
 
 @Configuration
 class SecurityConfig {
@@ -25,10 +28,12 @@ class SecurityConfig {
             "form-action 'self'", "frame-ancestors 'none'");
 
     @Bean
-    SecurityFilterChain web(HttpSecurity http, StreetUserService users, AccountRepository accounts) throws Exception {
+    SecurityFilterChain web(HttpSecurity http, StreetUserService users, AccountRepository accounts,
+                            @Value("${spring.servlet.multipart.max-request-size}") DataSize maxUpload)
+            throws Exception {
         return http
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers("/", "/error", "/actuator/health", "/css/**", "/img/**").permitAll()
+                        .requestMatchers("/", "/error", "/actuator/health", "/css/**", "/img/**", "/js/**").permitAll()
                         .requestMatchers("/studio/**").access(isArtist(accounts))
                         .anyRequest().authenticated())
                 .oauth2Login(login -> login
@@ -38,6 +43,7 @@ class SecurityConfig {
                         .authorizedClientRepository(new NoStoredTokens())
                         .userInfoEndpoint(info -> info.oidcUserService(users)))
                 .logout(logout -> logout.logoutSuccessUrl("/"))
+                .addFilterBefore(new UploadGate(accounts, maxUpload.toBytes()), CsrfFilter.class)
                 .exceptionHandling(errors -> errors.accessDeniedHandler(studioIsForArtists()))
                 // Sign-in always lands on the two entrances, so there is no request to remember.
                 .requestCache(cache -> cache.requestCache(new NullRequestCache()))

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Add a work · Renaissance Street')}"></head>
+<body>
+<header th:replace="~{layout :: bar}"></header>
+<main class="room">
+    <h1>Add a work</h1>
+    <p>This saves a draft. Nobody reviews it until you submit it.</p>
+    <form class="fields" id="upload" method="post" enctype="multipart/form-data" th:action="@{/studio/works}" th:object="${form}">
+        <div class="field">
+            <label for="video">Video</label>
+            <p class="small" id="video-hint">MP4, MOV, WebM or MKV, up to <span th:text="${maxLabel}">2 GB</span>.</p>
+            <input id="video" name="video" type="file" required th:accept="${accept}" th:data-max-bytes="${maxBytes}" aria-describedby="video-hint">
+            <p class="problem" id="video-problem" role="alert" th:text="${videoError}"></p>
+        </div>
+        <th:block th:replace="~{studio/work-fields :: fields}"></th:block>
+        <button class="open" type="submit">Upload and save draft</button>
+        <p id="uploading" role="status" hidden>Uploading. Keep this page open; a long video can take a while.</p>
+    </form>
+    <p><a th:href="@{/studio}">Back to the Studio</a></p>
+</main>
+<script th:src="@{/js/upload.js}"></script>
+</body>
+</html>

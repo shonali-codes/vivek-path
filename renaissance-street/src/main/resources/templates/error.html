@@ -6,9 +6,10 @@
     <th:block th:switch="${status}">
         <h1 th:case="404">There’s nothing at this address</h1>
         <h1 th:case="403">That didn’t go through</h1>
+        <h1 th:case="413">That file is too large</h1>
         <h1 th:case="*">Something went wrong on our side</h1>
     </th:block>
-    <p th:if="${status == 403}">This page may have been open too long. Go back, reload it and try again.</p>
+    <p th:if="${status == 403}">Either this isn’t yours to open, or the page was open too long. If it’s yours, go back, reload and try again.</p>
     <p><a th:href="@{/}">Return to the entrance</a></p>
 </main>
 </body>
